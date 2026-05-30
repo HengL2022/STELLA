@@ -902,7 +902,10 @@ class StellaEnglishUI:
                             sys.stdout = capture
                             start_time = time.time()
                             print(f"🚀 Processing request: {message}")
-                            response = stella_core.manager_agent.run(message, reset=False)
+                            # reset=True: start each query with fresh agent memory so token
+                            # usage doesn't compound across turns (MiniMax testing aid).
+                            # Set back to reset=False if you want multi-turn chat continuity.
+                            response = stella_core.manager_agent.run(message, reset=True)
                             execution_time = time.time() - start_time
                             output_queue.put(('response', response, execution_time))
                         except Exception as e:

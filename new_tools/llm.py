@@ -25,7 +25,7 @@ class LLMChat:
             raise ValueError("OpenRouter API key is required. Set OPENROUTER_API_KEY environment variable or pass api_key parameter.")
         
         self.client = OpenAI(
-            base_url="https://openrouter.ai/api/v1",
+            base_url="https://api.minimax.io/v1",
             api_key=self.api_key
         )
         
@@ -81,7 +81,9 @@ class LLMChat:
         try:
             # Get model configuration
             config = self.model_configs.get(model_name, self.model_configs["default"])
-            model_id = config["model"]
+            # All requests route to the MiniMax-served model; the historical
+            # nicknames (e.g. "gemini-3-pro") no longer map to a real endpoint.
+            model_id = os.getenv("STELLA_MODEL", "MiniMax-M2")
             
             # Prepare messages
             messages = []

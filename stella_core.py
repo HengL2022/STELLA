@@ -1452,23 +1452,45 @@ list_knowledge_base_status = get_skill_system_status
 search_templates_by_keyword = search_skills_by_keyword
 
 
-claude_model = OpenAIServerModel(
-    model_id="google/gemini-3-flash-preview",
-    api_base="https://openrouter.ai/api/v1",
+class ThinkStrippingModel(OpenAIServerModel):
+    """Reasoning models (e.g. MiniMax-M2) emit <think>...</think> before the answer.
+    smolagents' CodeAgent parses free-text for ```python code blobs, and the <think>
+    prefix breaks that match, causing parse-retries up to max_steps plus token burn
+    (and the raw reasoning leaks into the UI). Strip complete think blocks and any
+    stray tags from the generated content before the agent parses it.
+
+    LOCAL / MiniMax testing aid — revert with the rest of the MiniMax changes before shipping.
+    """
+
+    _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+
+    def generate(self, *args, **kwargs):
+        message = super().generate(*args, **kwargs)
+        content = getattr(message, "content", None)
+        if content:
+            content = self._THINK_BLOCK.sub("", content)
+            content = content.replace("<think>", "").replace("</think>", "")
+            message.content = content.strip()
+        return message
+
+
+claude_model = ThinkStrippingModel(
+    model_id=os.getenv("STELLA_MODEL", "MiniMax-M2"),
+    api_base="https://api.minimax.io/v1",
     api_key=OPENROUTER_API_KEY_STRING,
 )
 
 # Create a more capable model for manager and critic agents
-gemini_model = OpenAIServerModel(
-    model_id="google/gemini-3-flash-preview",
-    api_base="https://openrouter.ai/api/v1",
+gemini_model = ThinkStrippingModel(
+    model_id=os.getenv("STELLA_MODEL", "MiniMax-M2"),
+    api_base="https://api.minimax.io/v1",
     api_key=OPENROUTER_API_KEY_STRING,
     temperature=0.1,
 )
 
-gpt_model = OpenAIServerModel(
-    model_id="google/gemini-3-flash-preview",
-    api_base="https://openrouter.ai/api/v1",
+gpt_model = ThinkStrippingModel(
+    model_id=os.getenv("STELLA_MODEL", "MiniMax-M2"),
+    api_base="https://api.minimax.io/v1",
     api_key=OPENROUTER_API_KEY_STRING,
     temperature=0.1,
 )

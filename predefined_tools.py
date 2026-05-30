@@ -255,7 +255,7 @@ def enhanced_knowledge_search(query: str, model_name: str = "gemini-2.5-pro") ->
         return "⚠️ OpenRouter API key not found for knowledge search"
     
     try:
-        url = "https://openrouter.ai/api/v1/chat/completions"
+        url = "https://api.minimax.io/v1/chat/completions"
         
         prompt = f"""You are an assistant to researchers and scientists. Provide detailed, accurate information for this query.
 
@@ -271,7 +271,7 @@ Please provide:
 Be comprehensive and accurate."""
 
         payload = {
-            "model": f"google/{model_name}",
+            "model": os.getenv("STELLA_MODEL", "MiniMax-M2"),
             "messages": [
                 {
                     "role": "system", 

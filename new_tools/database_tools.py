@@ -80,8 +80,8 @@ def parse_hpo_obo(obo_file_path: str) -> Dict[str, str]:
     return hpo_dict
 
 gemini_model = OpenAIServerModel(
-    model_id="google/gemini-2.5-pro",
-    api_base="https://openrouter.ai/api/v1",
+    model_id=os.getenv("STELLA_MODEL", "MiniMax-M2"),
+    api_base="https://api.minimax.io/v1",
     api_key=OPENROUTER_API_KEY_STRING,
     temperature=0.1,  # Lower temperature for more consistent analysis
 )
