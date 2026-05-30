@@ -23,8 +23,9 @@ class StellaEnglishUI:
         self.execution_steps = []
         self.current_execution = None
         
-        # Ensure output directory exists
-        self.output_dir = Path("/home/ubuntu/agent_outputs")
+        # Ensure output directory exists (repo-relative; overridable via env)
+        self.output_dir = Path(os.getenv("STELLA_OUTPUT_DIR",
+                                         str(Path(__file__).resolve().parent / "agent_outputs")))
         self.output_dir.mkdir(parents=True, exist_ok=True)
         
         # Setup debug mode - can be enabled via environment variable
@@ -777,9 +778,7 @@ class StellaEnglishUI:
                     chatbot = gr.Chatbot(
                         height=400,
                         show_label=False,
-                        container=True,
-                        bubble_full_width=False,
-                        type='messages'
+                        container=True
                     )
                     
                     with gr.Row():
